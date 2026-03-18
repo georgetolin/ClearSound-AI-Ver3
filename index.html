@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClearSound AI — Your music, legally clear</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════ TOKENS ═══════════════════ */
+:root {
+  --ink:    #04080F;
+  --ink2:   #070D1A;
+  --ink3:   #0C1223;
+  --ink4:   #111828;
+  --ac:     #00E8CC;
+  --ac-dim: rgba(0,232,204,0.10);
+  --ac-glo: rgba(0,232,204,0.25);
+  --am:     #F5A623;
+  --am-dim: rgba(245,166,35,0.10);
+  --pu:     #9B6DFF;
+  --pu-dim: rgba(155,109,255,0.12);
+  --rd:     #FF5252;
+  --gn:     #2DD4A4;
+  --tx:     #DDE1F0;
+  --tx2:    #8892B0;
+  --tx3:    #3D4A6B;
+  --bd:     rgba(255,255,255,0.06);
+  --bdh:    rgba(255,255,255,0.12);
+  --r:      10px;
+  --rl:     18px;
+  --fh:     'Bricolage Grotesque', sans-serif;
+  --fb:     'Plus Jakarta Sans', sans-serif;
+  --fm:     'IBM Plex Mono', monospace;
+}
+
+/* ═══════════════════ RESET ═══════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--ink);
+  color: var(--tx);
+  font-family: var(--fb);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* Scanline texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg,
+      transparent,
+      transparent 2px,
+      rgba(255,255,255,0.012) 2px,
+      rgba(255,255,255,0.012) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Ambient grid background */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--bd) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bd) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .5;
+}
+
+/* ═══════════════════ LAYOUT ═══════════════════ */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+/* ═══════════════════ NAV ═══════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 62px; z-index: 600;
+  background: rgba(4,8,15,0.88);
+  backdrop-filter: blur(28px) saturate(160%);
+  border-bottom: 1px solid var(--bd);
+}
+.nav-inner {
+  display: flex; align-items: center; gap: 6px; height: 100%;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--fh); font-weight: 800; font-size: 18px;
+  color: var(--tx); text-decoration: none; margin-right: 8px; flex-shrink: 0;
+  letter-spacing: -0.3px;
+}
+.logo-mark {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: var(--ac); display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; flex-shrink: 0;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.18));
+}
+.logo-bars {
+  display: flex; align-items: center; gap: 2px;
+}
+.logo-bars span {
+  width: 3px; border-radius: 2px; background: var(--ink);
+  animation: lb 1.4s ease-in-out infinite;
+}
+.logo-bars span:nth-child(1) { height:8px; animation-delay:.0s; }
+.logo-bars span:nth-child(2) { height:14px; animation-delay:.15s; }
+.logo-bars span:nth-child(3) { height:10px; animation-delay:.3s; }
+.logo-bars span:nth-child(4) { height:16px; animation-delay:.1s; }
+.logo-bars span:nth-child(5) { height:8px; animation-delay:.25s; }
+@keyframes lb {
+  0%,100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.5); }
+}
+.nav-links {
+  display: flex; align-items: center; gap: 1px; flex: 1;
+}
+.nl {
+  background: none; border: none; color: var(--tx2); font-family: var(--fb);
+  font-size: 13.5px; font-weight: 500; padding: 6px 13px; border-radius: 8px;
+  cursor: pointer; transition: all .15s; text-decoration: none; display: block;
+}
+.nl:hover { color: var(--tx); background: rgba(255,255,255,.05); }
+.nl.active { color: var(--ac); background: var(--ac-dim); }
+.nav-r { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+.nbadge {
+  font-family: var(--fm); font-size: 10px; font-weight: 500; padding: 3px 9px;
+  border-radius: 20px; background: linear-gradient(135deg, var(--ac), var(--pu));
+  color: var(--ink); letter-spacing: .3px;
+}
+.nava {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--ink4); border: 1.5px solid var(--bdh);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fm); font-size: 11px; color: var(--tx2); cursor: pointer;
+}
+
+/* ═══════════════════ BUTTONS ═══════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 20px; border-radius: 10px;
+  font-family: var(--fb); font-size: 13.5px; font-weight: 600;
+  cursor: pointer; border: none; transition: all .18s; text-decoration: none;
+  white-space: nowrap; letter-spacing: -.1px;
+}
+.btn-p {
+  background: var(--ac); color: var(--ink);
+}
+.btn-p:hover {
+  background: #00fde0;
+  box-shadow: 0 0 0 4px var(--ac-dim), 0 8px 24px var(--ac-glo);
+  transform: translateY(-1px);
+}
+.btn-o {
+  background: transparent; color: var(--tx);
+  border: 1px solid var(--bdh);
+}
+.btn-o:hover { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.04); }
+.btn-am { background: var(--am); color: var(--ink); }
+.btn-am:hover { background: #ffb733; box-shadow: 0 0 0 4px var(--am-dim); }
+.btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+.btn-xs { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+
+/* ═══════════════════ HERO ═══════════════════ */
+.hero {
+  padding: 148px 0 96px;
+  position: relative; overflow: hidden;
+}
+.hero-glow {
+  position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+  width: 900px; height: 500px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(0,232,204,.09) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-content { max-width: 720px; }
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ac-dim); border: 1px solid rgba(0,232,204,.22);
+  padding: 5px 14px; border-radius: 30px; margin-bottom: 26px;
+  font-family: var(--fm); font-size: 11px; color: var(--ac); letter-spacing: .5px;
+}
+.hk-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--ac);
+  animation: blink 1.8s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.hero h1 {
+  font-family: var(--fh); font-size: clamp(38px, 5.5vw, 68px);
+  font-weight: 800; line-height: 1.07; letter-spacing: -2px;
+  color: var(--tx); margin-bottom: 20px;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--ac) 0%, var(--pu) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  font-size: 17px; color: var(--tx2); line-height: 1.7;
+  max-width: 520px; margin-bottom: 36px; font-weight: 300;
+}
+.hero-acts { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 44px; }
+.hero-stats {
+  display: flex; gap: 36px; flex-wrap: wrap;
+}
+.hs { display: flex; flex-direction: column; }
+.hs strong {
+  font-family: var(--fh); font-size: 26px; font-weight: 800;
+  color: var(--tx); letter-spacing: -1px;
+}
+.hs span { font-size: 12px; color: var(--tx3); font-family: var(--fm); text-transform: uppercase; letter-spacing: .6px; }
+
+/* Canvas hero visual */
+.hero-visual {
+  position: absolute; top: 80px; right: -40px;
+  width: 540px; height: 400px; opacity: .7;
+  pointer-events: none;
+}
+@media(max-width:900px) { .hero-visual { display: none; } }
+
+/* ═══════════════════ SECTION SCAFFOLD ═══════════════════ */
+.section { padding: 88px 0; }
+.section-alt { background: linear-gradient(180deg, var(--ink) 0%, var(--ink2) 50%, var(--ink) 100%); }
+.s-label {
+  font-family: var(--fm); font-size: 11px; color: var(--ac);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  margin-bottom: 12px; display: block;
+}
+.s-title {
+  font-family: var(--fh); font-size: clamp(28px, 3.5vw, 44px);
+  font-weight: 800; letter-spacing: -1.5px; color: var(--tx);
+  margin-bottom: 14px; line-height: 1.1;
+}
+.s-sub { font-size: 16px; color: var(--tx2); max-width: 520px; line-height: 1.7; font-weight: 300; }
+
+/* ═══════════════════ CARDS ═══════════════════ */
+.card {
+  background: var(--ink2);
+  border: 1px solid var(--bd);
+  border-radius: var(--rl);
+  padding: 22px;
+  transition: all .22s;
+}
+.card:hover { border-color: var(--bdh); transform: translateY(-3px); box-shadow: 0 20px 48px rgba(0,0,0,.4); }
+.card-ac { border-color: rgba(0,232,204,.2); background: linear-gradient(135deg, var(--ink3), var(--ink2)); }
+
+/* ═══════════════════ FEATURES ═══════════════════ */
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px; margin-top: 52px;
+}
+@media(max-width:800px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
+@media(max-width:540px) { .feat-grid { grid-template-columns: 1fr; } }
+.feat {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: var(--rl); padding: 24px; cursor: pointer;
+  transition: all .2s; position: relative; overflow: hidden;
+}
+.feat::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--ac); transform: scaleX(0); transform-origin: left;
+  transition: transform .25s;
+}
+.feat:hover { border-color: var(--bdh); transform: translateY(-4px); }
+.feat:hover::before { transform: scaleX(1); }
+.feat-ico {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--ac-dim); border: 1px solid rgba(0,232,204,.16);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; margin-bottom: 15px; transition: background .2s;
+}
+.feat:nth-child(2) .feat-ico { background: var(--pu-dim); border-color: rgba(155,109,255,.2); }
+.feat:nth-child(3) .feat-ico { background: var(--am-dim); border-color: rgba(245,166,35,.2); }
+.feat:nth-child(4) .feat-ico { background: rgba(45,212,164,.1); border-color: rgba(45,212,164,.2); }
+.feat:nth-child(5) .feat-ico { background: rgba(255,82,82,.08); border-color: rgba(255,82,82,.18); }
+.feat:nth-child(6) .feat-ico { background: var(--pu-dim); border-color: rgba(155,109,255,.2); }
+.feat h4 { font-family: var(--fh); font-size: 16px; font-weight: 700; margin-bottom: 7px; letter-spacing: -.3px; }
+.feat p { font-size: 13px; color: var(--tx2); line-height: 1.65; margin-bottom: 14px; }
+.feat-tag {
+  display: inline-block; padding: 3px 9px; border-radius: 20px;
+  font-family: var(--fm); font-size: 10.5px; font-weight: 500; letter-spacing: .2px;
+  background: var(--ac-dim); color: var(--ac); border: 1px solid rgba(0,232,204,.2);
+}
+.feat:nth-child(2) .feat-tag { background: var(--pu-dim); color: var(--pu); border-color: rgba(155,109,255,.25); }
+.feat:nth-child(3) .feat-tag { background: var(--am-dim); color: var(--am); border-color: rgba(245,166,35,.25); }
+.feat:nth-child(4) .feat-tag { background: rgba(45,212,164,.08); color: var(--gn); border-color: rgba(45,212,164,.25); }
+.feat:nth-child(5) .feat-tag { background: rgba(255,82,82,.08); color: var(--rd); border-color: rgba(255,82,82,.2); }
+.feat:nth-child(6) .feat-tag { background: var(--pu-dim); color: var(--pu); border-color: rgba(155,109,255,.25); }
+
+/* ═══════════════════ SCANNER DEMO ═══════════════════ */
+.scanner-demo {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: 24px; overflow: hidden;
+}
+.sd-header {
+  padding: 18px 24px; border-bottom: 1px solid var(--bd);
+  display: flex; align-items: center; gap: 10px;
+  background: var(--ink3);
+}
+.sd-dots { display: flex; gap: 6px; }
+.sd-dot { width: 11px; height: 11px; border-radius: 50%; }
+.sd-body { padding: 28px; }
+.dropzone {
+  border: 2px dashed rgba(0,232,204,.2);
+  border-radius: 16px; padding: 40px 24px;
+  text-align: center; cursor: pointer;
+  background: rgba(0,232,204,.025);
+  transition: all .2s; position: relative; overflow: hidden;
+  min-height: 200px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.dropzone:hover, .dropzone.over { border-color: var(--ac); background: rgba(0,232,204,.05); }
+.dz-ring {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 2px solid rgba(0,232,204,.3); display: flex;
+  align-items: center; justify-content: center; margin: 0 auto 18px;
+  font-size: 26px; position: relative;
+}
+.dz-ring::before {
+  content: ''; position: absolute; inset: -6px;
+  border-radius: 50%; border: 1px dashed rgba(0,232,204,.15);
+  animation: spin 10s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.dz-h { font-family: var(--fh); font-size: 18px; font-weight: 700; margin-bottom: 7px; }
+.dz-s { color: var(--tx2); font-size: 13px; margin-bottom: 16px; }
+.fmt-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.fmt {
+  background: var(--ink3); border: 1px solid var(--bd);
+  padding: 2px 9px; border-radius: 5px;
+  font-family: var(--fm); font-size: 10.5px; color: var(--tx3);
+}
+
+/* scan progress */
+.sc-prog { display: none; }
+.sc-prog.on { display: block; }
+.sp-file {
+  display: flex; align-items: center; gap: 11px; padding: 13px 16px;
+  background: var(--ink3); border-radius: 12px; margin-bottom: 20px;
+  border: 1px solid var(--bd);
+}
+.sp-ico { font-size: 22px; }
+.sp-name { font-family: var(--fm); font-size: 13.5px; font-weight: 500; }
+.sp-sub { font-size: 11.5px; color: var(--tx2); }
+.sp-steps { display: flex; flex-direction: column; gap: 9px; }
+.sps {
+  display: flex; align-items: center; gap: 13px;
+  padding: 12px 15px; border-radius: 11px;
+  background: var(--ink3); border: 1px solid var(--bd); transition: all .3s;
+}
+.sps.active { border-color: rgba(0,232,204,.3); background: rgba(0,232,204,.04); }
+.sps.done { border-color: rgba(45,212,164,.25); background: rgba(45,212,164,.03); }
+.sps.err { border-color: rgba(255,82,82,.25); background: rgba(255,82,82,.04); }
+.sps-ico {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink4); display: flex; align-items: center;
+  justify-content: center; font-size: 15px; flex-shrink: 0;
+}
+.sps.active .sps-ico { animation: p2 1.1s ease infinite; }
+@keyframes p2 { 0%,100%{opacity:1} 50%{opacity:.4} }
+.sps-txt { flex: 1; }
+.sps-txt strong { font-size: 13px; display: block; margin-bottom: 1px; }
+.sps-txt span { font-size: 11.5px; color: var(--tx2); }
+.sps-badge { font-family: var(--fm); font-size: 11px; white-space: nowrap; }
+.pbar { height: 3px; background: var(--ink4); border-radius: 2px; overflow: hidden; margin-top: 20px; }
+.pfill { height: 100%; background: linear-gradient(90deg, var(--ac), var(--pu)); border-radius: 2px; width: 0; transition: width .5s ease; }
+
+/* results */
+.sc-res { display: none; }
+.sc-res.on { display: block; }
+.res-alert {
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; gap: 12px; margin-bottom: 20px; align-items: flex-start;
+}
+.res-alert.clear { background: rgba(45,212,164,.07); border: 1px solid rgba(45,212,164,.22); }
+.res-alert.match { background: rgba(245,166,35,.07); border: 1px solid rgba(245,166,35,.25); }
+.res-alert.flag  { background: rgba(255,82,82,.07); border: 1px solid rgba(255,82,82,.22); }
+.ra-ico { font-size: 20px; flex-shrink: 0; }
+.ra-txt strong { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+.ra-txt p { font-size: 12.5px; color: var(--tx2); line-height: 1.5; }
+.res-title { font-family: var(--fh); font-size: 22px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 4px; }
+.res-sub { font-size: 12.5px; color: var(--tx2); margin-bottom: 18px; }
+.wvfm {
+  height: 56px; background: var(--ink3); border-radius: 10px;
+  overflow: hidden; display: flex; align-items: center;
+  padding: 0 10px; gap: 2px; margin-bottom: 18px; cursor: pointer;
+  position: relative;
+}
+.wvfm::after {
+  content: '▶ Preview';
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; background: rgba(0,232,204,.12);
+  font-size: 12px; font-family: var(--fm); color: var(--ac);
+  opacity: 0; transition: opacity .2s;
+}
+.wvfm:hover::after { opacity: 1; }
+.wb { width: 2px; border-radius: 2px; flex-shrink: 0; }
+.meta-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin-bottom: 18px; }
+.mg { background: var(--ink3); border: 1px solid var(--bd); border-radius: 10px; padding: 11px 13px; }
+.mg label { font-family: var(--fm); font-size: 9.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--tx3); display: block; margin-bottom: 4px; }
+.mg span { font-size: 13.5px; font-weight: 500; }
+.tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 18px; }
+.t-chip {
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 11.5px; font-family: var(--fm);
+  background: var(--ink3); border: 1px solid var(--bd); color: var(--tx2);
+  transition: all .15s; cursor: default;
+}
+.t-chip.ac { background: var(--ac-dim); border-color: rgba(0,232,204,.25); color: var(--ac); }
+.t-chip.pu { background: var(--pu-dim); border-color: rgba(155,109,255,.25); color: var(--pu); }
+.res-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ═══════════════════ MARKETPLACE ═══════════════════ */
+.mkt-bar {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  align-items: center; margin-bottom: 24px;
+}
+.msrch {
+  flex: 1; min-width: 200px;
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: 9px; padding: 9px 14px; color: var(--tx);
+  font-family: var(--fb); font-size: 13px; outline: none;
+  transition: border-color .15s;
+}
+.msrch:focus { border-color: rgba(0,232,204,.35); }
+.msrch::placeholder { color: var(--tx3); }
+.fchip {
+  padding: 7px 14px; border-radius: 8px;
+  background: var(--ink2); border: 1px solid var(--bd);
+  color: var(--tx2); font-size: 12.5px; cursor: pointer;
+  font-family: var(--fb); transition: all .15s;
+}
+.fchip:hover { border-color: var(--bdh); color: var(--tx); }
+.fchip.on { background: var(--ac-dim); border-color: rgba(0,232,204,.3); color: var(--ac); }
+.sg { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sc2 {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: var(--rl); padding: 16px;
+  cursor: pointer; transition: all .22s; position: relative; overflow: hidden;
+}
+.sc2::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
+  background: linear-gradient(90deg, var(--ac), var(--pu));
+  transform: scaleX(0); transform-origin: left; transition: transform .22s;
+}
+.sc2:hover { border-color: var(--bdh); transform: translateY(-3px); box-shadow: 0 14px 36px rgba(0,0,0,.45); }
+.sc2:hover::after { transform: scaleX(1); }
+.sc-wv {
+  height: 44px; background: var(--ink3); border-radius: 8px;
+  display: flex; align-items: center; padding: 4px 8px; gap: 1.5px;
+  margin-bottom: 12px; position: relative; overflow: hidden; cursor: pointer;
+}
+.sc-ply {
+  position: absolute; inset: 0; background: rgba(0,232,204,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; opacity: 0; transition: opacity .15s;
+}
+.sc2:hover .sc-ply { opacity: 1; }
+.sc-mwv { width: 2px; border-radius: 1px; opacity: .6; flex-shrink: 0; }
+.sc-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 7px; gap: 8px; }
+.sc-title { font-family: var(--fh); font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-creator { font-size: 11.5px; color: var(--tx2); margin-bottom: 9px; }
+.sc-btm { display: flex; align-items: center; justify-content: space-between; }
+.sc-pr { font-family: var(--fh); font-size: 15px; font-weight: 700; color: var(--ac); }
+.sc-pr.free { color: var(--gn); }
+.bdg {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 8px; border-radius: 20px;
+  font-size: 10.5px; font-weight: 600; font-family: var(--fm); letter-spacing: .2px;
+}
+.bdg-c { background: rgba(45,212,164,.12); color: var(--gn); border: 1px solid rgba(45,212,164,.22); }
+.bdg-a { background: var(--ac-dim); color: var(--ac); border: 1px solid rgba(0,232,204,.22); }
+.bdg-p { background: var(--pu-dim); color: var(--pu); border: 1px solid rgba(155,109,255,.22); }
+.bdg-am { background: var(--am-dim); color: var(--am); border: 1px solid rgba(245,166,35,.22); }
+
+/* Player Bar */
+.pbar-el {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 500;
+  background: rgba(4,8,15,.95); backdrop-filter: blur(28px);
+  border-top: 1px solid var(--bd); display: flex; align-items: center;
+  padding: 0 24px; gap: 16px; transform: translateY(100%); transition: transform .3s;
+}
+.pbar-el.on { transform: translateY(0); }
+.p-info { flex: 1; min-width: 0; }
+.p-info strong { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-info span { font-size: 11px; color: var(--tx2); }
+.p-ctrls { display: flex; align-items: center; gap: 9px; }
+.p-btn {
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; background: var(--ink4); border: 1px solid var(--bd);
+  transition: all .15s; color: var(--tx);
+}
+.p-btn:hover { border-color: var(--bdh); }
+.p-btn.main { background: var(--ac); border-color: var(--ac); color: var(--ink); width: 38px; height: 38px; font-size: 15px; }
+.p-btn.main:hover { background: #00fde0; }
+.p-prog { flex: 2; height: 3px; background: var(--ink4); border-radius: 2px; cursor: pointer; position: relative; }
+.p-pfill { height: 100%; background: var(--ac); border-radius: 2px; pointer-events: none; }
+.p-time { font-family: var(--fm); font-size: 11px; color: var(--tx2); min-width: 38px; text-align: right; }
+
+/* ═══════════════════ LOCKER ═══════════════════ */
+.lk-top { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+@media(max-width:700px) { .lk-top { grid-template-columns: repeat(2,1fr); } }
+.lk-stat {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: var(--rl); padding: 18px;
+}
+.lk-stat label { font-family: var(--fm); font-size: 9.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--tx3); display: block; margin-bottom: 8px; }
+.lk-stat .n { font-family: var(--fh); font-size: 26px; font-weight: 800; }
+.lk-stat .s { font-size: 11px; color: var(--tx2); margin-top: 2px; }
+.lic-row { display: flex; flex-direction: column; gap: 9px; }
+.lic {
+  background: var(--ink2); border: 1px solid var(--bd); border-radius: var(--rl);
+  padding: 16px 18px; cursor: pointer; transition: border-color .2s;
+}
+.lic:hover { border-color: var(--bdh); }
+.lic.open { border-color: rgba(0,232,204,.25); }
+.lic-main { display: flex; align-items: center; gap: 13px; }
+.lic-ico {
+  width: 42px; height: 42px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; flex-shrink: 0;
+}
+.lic-info { flex: 1; min-width: 0; }
+.lic-info strong { font-size: 14px; font-weight: 600; display: block; margin-bottom: 2px; }
+.lic-info span { font-size: 11.5px; color: var(--tx2); }
+.lic-acts { display: flex; gap: 7px; flex-shrink: 0; align-items: center; }
+.lic-detail { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--bd); }
+.lic.open .lic-detail { display: block; }
+.cert-block {
+  background: var(--ink3); border: 1px solid rgba(0,232,204,.14);
+  border-radius: 11px; padding: 14px 16px; font-family: var(--fm); font-size: 11.5px; line-height: 2;
+}
+.cf { display: flex; gap: 12px; flex-wrap: wrap; }
+.ck { color: var(--tx3); min-width: 130px; flex-shrink: 0; }
+.cv { color: var(--tx); word-break: break-all; }
+.cv.hash { color: var(--ac); cursor: pointer; }
+.cv.hash:hover { text-decoration: underline; }
+
+/* ═══════════════════ LEGAL AI ═══════════════════ */
+.la-wrap { display: grid; grid-template-columns: 1fr 280px; gap: 18px; height: 520px; }
+@media(max-width:860px) { .la-wrap { grid-template-columns: 1fr; height: auto; } }
+.chat-box {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: var(--rl); display: flex; flex-direction: column; overflow: hidden;
+}
+.chat-hd {
+  padding: 14px 18px; border-bottom: 1px solid var(--bd);
+  display: flex; align-items: center; gap: 11px; background: var(--ink3); flex-shrink: 0;
+}
+.ai-av {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--ac), var(--pu));
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+}
+.ai-hd strong { font-size: 13.5px; font-weight: 600; display: block; }
+.ai-hd span { font-size: 11px; color: var(--tx2); }
+.on-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gn); margin-left: auto; flex-shrink: 0; box-shadow: 0 0 8px rgba(45,212,164,.6); }
+.chat-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.chat-msgs::-webkit-scrollbar { width: 3px; }
+.chat-msgs::-webkit-scrollbar-thumb { background: var(--ink4); border-radius: 2px; }
+.msg { display: flex; gap: 9px; max-width: 94%; }
+.msg.u { align-self: flex-end; flex-direction: row-reverse; }
+.m-av { width: 27px; height: 27px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; margin-top: 2px; }
+.msg.ai .m-av { background: linear-gradient(135deg, var(--ac), var(--pu)); }
+.msg.u .m-av { background: var(--ink4); color: var(--tx2); font-family: var(--fm); font-size: 10px; }
+.m-bbl { padding: 11px 14px; border-radius: 12px; font-size: 13px; line-height: 1.65; }
+.msg.ai .m-bbl { background: var(--ink3); border: 1px solid var(--bd); border-radius: 12px 12px 12px 3px; }
+.msg.u .m-bbl { background: var(--ac-dim); border: 1px solid rgba(0,232,204,.2); border-radius: 12px 12px 3px 12px; }
+.m-bbl p { margin-bottom: 8px; } .m-bbl p:last-child { margin-bottom: 0; }
+.m-bbl ul { padding-left: 16px; margin: 5px 0; }
+.m-bbl li { margin-bottom: 4px; font-size: 12.5px; color: var(--tx2); }
+.m-bbl strong { color: var(--ac); font-weight: 600; }
+.m-bbl .disc { font-size: 11px; color: var(--tx3); border-top: 1px solid var(--bd); margin-top: 8px; padding-top: 8px; font-style: italic; }
+.typing {
+  display: none; gap: 5px; align-items: center;
+  background: var(--ink3); border: 1px solid var(--bd);
+  padding: 10px 13px; border-radius: 12px 12px 12px 3px; max-width: 90%; width: fit-content;
+}
+.typing.on { display: flex; }
+.td { width: 5px; height: 5px; border-radius: 50%; background: var(--tx3); animation: ty 1.2s ease infinite; }
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes ty { 0%,100%{transform:translateY(0);opacity:.4} 50%{transform:translateY(-4px);opacity:1} }
+.chat-inp {
+  padding: 13px; border-top: 1px solid var(--bd);
+  display: flex; gap: 9px; align-items: flex-end; flex-shrink: 0;
+}
+.ci {
+  flex: 1; background: var(--ink3); border: 1px solid var(--bd);
+  border-radius: 10px; padding: 9px 13px; color: var(--tx);
+  font-family: var(--fb); font-size: 13px; resize: none; outline: none;
+  line-height: 1.5; min-height: 40px; max-height: 110px; transition: border-color .15s;
+}
+.ci:focus { border-color: rgba(0,232,204,.3); }
+.ci::placeholder { color: var(--tx3); }
+.qps {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: var(--rl); padding: 16px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto;
+}
+.qp {
+  background: var(--ink3); border: 1px solid var(--bd);
+  border-radius: 10px; padding: 11px 13px; cursor: pointer;
+  transition: all .15s; text-align: left;
+}
+.qp:hover { border-color: rgba(0,232,204,.3); background: var(--ac-dim); }
+.qp strong { display: block; font-size: 12.5px; color: var(--tx); font-weight: 500; margin-bottom: 2px; }
+.qp span { font-size: 11.5px; color: var(--tx2); }
+
+/* ═══════════════════ DAW ═══════════════════ */
+.daw-hero {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: 24px; padding: 52px; position: relative; overflow: hidden; margin-bottom: 28px;
+}
+.daw-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,232,204,.07) 0%, transparent 60%);
+}
+.daw-hero h2 { font-family: var(--fh); font-size: 34px; font-weight: 800; letter-spacing: -1.2px; margin-bottom: 12px; position: relative; }
+.daw-hero p { color: var(--tx2); max-width: 520px; font-size: 15px; margin-bottom: 26px; font-weight: 300; position: relative; }
+.daw-btns { display: flex; gap: 10px; position: relative; }
+.daw-daws { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; margin-top: 28px; position: relative; }
+.daw-chip {
+  background: var(--ink3); border: 1px solid var(--bd); padding: 7px 14px;
+  border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--tx2);
+  font-family: var(--fm); transition: all .15s;
+}
+.daw-chip:hover { border-color: var(--bdh); color: var(--tx); }
+.daw-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 13px; }
+@media(max-width:700px) { .daw-grid { grid-template-columns: 1fr; } }
+.daw-f {
+  background: var(--ink2); border: 1px solid var(--bd);
+  border-radius: var(--rl); padding: 20px; transition: border-color .2s;
+}
+.daw-f:hover { border-color: var(--bdh); }
+.daw-fi { font-size: 26px; margin-bottom: 12px; }
+.daw-f h4 { font-family: var(--fh); font-size: 15px; font-weight: 700; margin-bottom: 7px; letter-spacing: -.2px; }
+.daw-f p { font-size: 12.5px; color: var(--tx2); line-height: 1.65; }
+
+/* ═══════════════════ CTA ═══════════════════ */
+.cta-block {
+  border-radius: 28px; padding: 72px 52px; text-align: center;
+  background: linear-gradient(135deg, var(--ink2) 0%, var(--ink3) 100%);
+  border: 1px solid var(--bd); position: relative; overflow: hidden;
+  margin: 0 0 64px;
+}
+.cta-block::before {
+  content: '';
+  position: absolute; top: -60%; left: 50%; transform: translateX(-50%);
+  width: 700px; height: 400px;
+  background: radial-gradient(ellipse, rgba(0,232,204,.09) 0%, transparent 65%);
+  pointer-events: none;
+}
+.cta-block h2 { font-family: var(--fh); font-size: clamp(30px,4vw,52px); font-weight: 800; letter-spacing: -2px; margin-bottom: 16px; position: relative; }
+.cta-block p { font-size: 17px; color: var(--tx2); max-width: 500px; margin: 0 auto 32px; font-weight: 300; position: relative; }
+.cta-acts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+/* ═══════════════════ FOOTER ═══════════════════ */
+footer {
+  border-top: 1px solid var(--bd); padding: 32px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px; position: relative; z-index: 1;
+}
+.foot-l { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--tx2); }
+.foot-r { display: flex; align-items: center; gap: 16px; }
+.foot-link { font-size: 12.5px; color: var(--tx3); text-decoration: none; transition: color .15s; }
+.foot-link:hover { color: var(--tx2); }
+
+/* ═══════════════════ MODAL ═══════════════════ */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,.75);
+  backdrop-filter: blur(8px); z-index: 700;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-bg.on { display: flex; }
+.modal {
+  background: var(--ink2); border: 1px solid var(--bdh); border-radius: 24px;
+  padding: 28px; max-width: 460px; width: 100%;
+  animation: popIn .2s ease;
+}
+@keyframes popIn { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+.modal h3 { font-family: var(--fh); font-size: 20px; font-weight: 800; margin-bottom: 6px; letter-spacing: -.4px; }
+.modal p { color: var(--tx2); font-size: 13px; margin-bottom: 20px; }
+.lic-opts { display: flex; flex-direction: column; gap: 9px; }
+.lo {
+  background: var(--ink3); border: 1.5px solid var(--bd);
+  border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all .15s;
+}
+.lo:hover { border-color: rgba(0,232,204,.35); }
+.lo.sel { border-color: var(--ac); background: var(--ac-dim); }
+.lo strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+.lo span { font-size: 12px; color: var(--tx2); }
+.lo .lo-p { font-family: var(--fh); font-size: 16px; font-weight: 800; color: var(--ac); float: right; margin-top: -2px; }
+.m-acts { display: flex; gap: 9px; justify-content: flex-end; margin-top: 20px; }
+
+/* ═══════════════════ TOAST ═══════════════════ */
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: var(--ink3); border: 1px solid var(--bdh);
+  border-radius: 11px; padding: 11px 20px; font-size: 13.5px; z-index: 800;
+  opacity: 0; transition: all .3s; white-space: nowrap;
+  box-shadow: 0 10px 36px rgba(0,0,0,.5);
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════ SCROLL REVEALS ═══════════════════ */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .55s ease, transform .55s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+.reveal-delay-1 { transition-delay: .08s; }
+.reveal-delay-2 { transition-delay: .16s; }
+.reveal-delay-3 { transition-delay: .24s; }
+.reveal-delay-4 { transition-delay: .32s; }
+
+/* ═══════════════════ DIVIDER ═══════════════════ */
+.hr { height: 1px; background: linear-gradient(90deg, transparent, var(--bd), transparent); margin: 0; }
+
+/* ═══════════════════ MISC ═══════════════════ */
+input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="#" onclick="scrollTo(0,0);return false">
+      <div class="logo-mark">
+        <div class="logo-bars">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      ClearSound AI
+    </a>
+    <div class="nav-links">
+      <a class="nl active" href="#scanner">Scanner</a>
+      <a class="nl" href="#market">Marketplace</a>
+      <a class="nl" href="#locker">Locker</a>
+      <a class="nl" href="#legal">Legal AI</a>
+      <a class="nl" href="#daw">DAW Plugin</a>
+    </div>
+    <div class="nav-r">
+      <span class="nbadge">PRO</span>
+      <div class="nava">MJ</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <canvas class="hero-visual" id="heroCanvas"></canvas>
+  <div class="wrap">
+    <div class="hero-content">
+      <div class="hero-kicker"><span class="hk-dot"></span>Live AI fingerprinting engine</div>
+      <h1>Your music,<br><em>legally clear</em> —<br>every sample.</h1>
+      <p class="hero-sub">AI-powered copyright detection, verified licensing, and a pre-cleared marketplace — built for producers, creators, and sound designers.</p>
+      <div class="hero-acts">
+        <button class="btn btn-p" style="padding:12px 24px;font-size:14.5px" onclick="document.getElementById('scanner').scrollIntoView({behavior:'smooth'})">▶ Scan a sample</button>
+        <button class="btn btn-o" style="padding:12px 22px;font-size:14.5px" onclick="document.getElementById('market').scrollIntoView({behavior:'smooth'})">Browse marketplace</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><strong>50M+</strong><span>tracks indexed</span></div>
+        <div class="hs"><strong>99.2%</strong><span>accuracy</span></div>
+        <div class="hs"><strong>24k+</strong><span>producers</span></div>
+        <div class="hs"><strong>&lt;3s</strong><span>scan time</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section">
+  <div class="wrap">
+    <span class="s-label reveal">Platform overview</span>
+    <h2 class="s-title reveal">Everything in one hub.</h2>
+    <p class="s-sub reveal">Six deeply integrated tools — from fingerprint detection to blockchain licensing — so you never leave the workflow.</p>
+
+    <div class="feat-grid">
+      <div class="feat reveal reveal-delay-1">
+        <div class="feat-ico">🎛️</div>
+        <h4>AI Sample Scanner</h4>
+        <p>Deep audio fingerprinting against 50M+ tracks. CNN spectrogram analysis catches uncleared samples at 99.2% accuracy in under 3 seconds.</p>
+        <span class="feat-tag">copyright detection</span>
+      </div>
+      <div class="feat reveal reveal-delay-2">
+        <div class="feat-ico">🏷️</div>
+        <h4>Smart Tagging</h4>
+        <p>Auto-generated BPM, key, instruments, mood, and genre from your audio. Syncs descriptive metadata directly to your DAW session.</p>
+        <span class="feat-tag">AI enriched</span>
+      </div>
+      <div class="feat reveal reveal-delay-3">
+        <div class="feat-ico">🎵</div>
+        <h4>Verified Marketplace</h4>
+        <p>Pre-cleared one-shots, loops, and stems. Every sound ships with a transferable license. Royalty-free by default.</p>
+        <span class="feat-tag">instant clearance</span>
+      </div>
+      <div class="feat reveal reveal-delay-1">
+        <div class="feat-ico">🔐</div>
+        <h4>License Locker</h4>
+        <p>Blockchain-verified proof-of-license stored on Polygon. Immutable, shareable certificates that survive label disputes and Content ID claims.</p>
+        <span class="feat-tag">blockchain verified</span>
+      </div>
+      <div class="feat reveal reveal-delay-2">
+        <div class="feat-ico">🎛️</div>
+        <h4>DAW Plugin (VST3/AU/AAX)</h4>
+        <p>Scan your timeline, browse the marketplace, and clear samples without leaving Ableton, Logic, FL Studio, or Pro Tools.</p>
+        <span class="feat-tag">native integration</span>
+      </div>
+      <div class="feat reveal reveal-delay-3">
+        <div class="feat-ico">⚖️</div>
+        <h4>AI Legal Assistant</h4>
+        <p>Ask "can I use this 2-second vocal?" and get instant, jurisdiction-aware answers backed by a RAG knowledge base of music law.</p>
+        <span class="feat-tag">legal AI</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- ═══ SCANNER ═══ -->
+<section class="section section-alt" id="scanner">
+  <div class="wrap">
+    <span class="s-label reveal">Feature · 01</span>
+    <h2 class="s-title reveal">AI Sample Scanner</h2>
+    <p class="s-sub reveal" style="margin-bottom:36px">Drop any audio file — the engine fingerprints, classifies, and cross-references 50M+ tracks against live copyright databases in seconds.</p>
+
+    <div class="scanner-demo reveal">
+      <div class="sd-header">
+        <div class="sd-dots">
+          <div class="sd-dot" style="background:#FF5F57"></div>
+          <div class="sd-dot" style="background:#FEBC2E"></div>
+          <div class="sd-dot" style="background:#28C840"></div>
+        </div>
+        <span style="font-family:var(--fm);font-size:12px;color:var(--tx3);margin-left:10px">ClearSound AI · Sample Scanner v2</span>
+      </div>
+      <div class="sd-body">
+        <!-- Drop zone -->
+        <div id="dz" class="dropzone" onclick="document.getElementById('fileInp').click()"
+          ondragover="dzOver(event)" ondragleave="dzOut(event)" ondrop="dzDrop(event)">
+          <div class="dz-ring">🎧</div>
+          <div class="dz-h">Drop audio here or browse</div>
+          <p class="dz-s">Supports WAV, MP3, AIFF, FLAC, OGG, M4A</p>
+          <button class="btn btn-p" onclick="triggerDemo(event)">▶ Run Demo Scan</button>
+          <div class="fmt-row">
+            <span class="fmt">WAV</span><span class="fmt">MP3</span><span class="fmt">AIFF</span>
+            <span class="fmt">FLAC</span><span class="fmt">OGG</span><span class="fmt">M4A</span>
+          </div>
+          <input type="file" id="fileInp" accept="audio/*" onchange="startScan(this.files[0])">
+        </div>
+
+        <!-- Scan Progress -->
+        <div id="scanProg" class="sc-prog">
+          <div class="sp-file">
+            <span class="sp-ico">🎵</span>
+            <div><div class="sp-name" id="spName">sample.wav</div><div class="sp-sub">Uploading and analyzing…</div></div>
+            <span class="bdg bdg-a" id="spPct" style="margin-left:auto">0%</span>
+          </div>
+          <div class="sp-steps">
+            <div class="sps" id="sps1"><div class="sps-ico">🔊</div><div class="sps-txt"><strong>Audio fingerprinting</strong><span>Generating acoustic signature via Chromaprint</span></div><span class="sps-badge" id="s1b" style="color:var(--tx3)">Waiting…</span></div>
+            <div class="sps" id="sps2"><div class="sps-ico">🧠</div><div class="sps-txt"><strong>CNN spectrogram analysis</strong><span>Pattern matching — 50M+ track index</span></div><span class="sps-badge" id="s2b" style="color:var(--tx3)">Waiting…</span></div>
+            <div class="sps" id="sps3"><div class="sps-ico">📋</div><div class="sps-txt"><strong>License database lookup</strong><span>ASCAP · BMI · PRS · ContentID</span></div><span class="sps-badge" id="s3b" style="color:var(--tx3)">Waiting…</span></div>
+            <div class="sps" id="sps4"><div class="sps-ico">🏷️</div><div class="sps-txt"><strong>Smart metadata tagging</strong><span>BPM · key · genre · mood</span></div><span class="sps-badge" id="s4b" style="color:var(--tx3)">Waiting…</span></div>
+          </div>
+          <div class="pbar"><div class="pfill" id="pFill"></div></div>
+        </div>
+
+        <!-- Results -->
+        <div id="scanRes" class="sc-res">
+          <div id="resAlert" class="res-alert"></div>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div>
+              <div class="res-title" id="resTitle">—</div>
+              <div class="res-sub" id="resArtist">—</div>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+              <span class="bdg" id="resBadge">—</span>
+              <span class="bdg bdg-p" id="resConf">—</span>
+            </div>
+          </div>
+          <div class="wvfm" id="resWave" onclick="toast('🎵 Preview playing…')"></div>
+          <div class="meta-grid">
+            <div class="mg"><label>BPM</label><span id="rmBpm">—</span></div>
+            <div class="mg"><label>Key</label><span id="rmKey">—</span></div>
+            <div class="mg"><label>Duration</label><span id="rmDur">—</span></div>
+            <div class="mg"><label>Genre</label><span id="rmGenre">—</span></div>
+            <div class="mg"><label>License status</label><span id="rmLic" style="font-weight:600">—</span></div>
+            <div class="mg"><label>Rights holder</label><span id="rmRh">—</span></div>
+          </div>
+          <div style="font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3);margin-bottom:9px">Auto-generated tags</div>
+          <div class="tags-row" id="resTags"></div>
+          <div style="height:1px;background:var(--bd);margin:16px 0"></div>
+          <div class="res-acts" id="resActs"></div>
+          <div style="margin-top:14px">
+            <button class="btn btn-o btn-sm" onclick="resetScanner()">⟵ Scan another file</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar recents -->
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:14px;margin-top:14px" class="reveal">
+      <div class="card">
+        <div style="font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3);margin-bottom:14px">Recent scans</div>
+        <div id="recList" style="display:flex;flex-direction:column;gap:7px"></div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3);margin-bottom:14px">Scanner stats</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--tx2)">Files scanned</span><strong style="font-family:var(--fm)">2,847</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--tx2)">Copyright flags</span><strong style="font-family:var(--fm);color:var(--am)">312</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--tx2)">Clear samples</span><strong style="font-family:var(--fm);color:var(--gn)">2,535</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--tx2)">Accuracy rate</span><strong style="font-family:var(--fm);color:var(--ac)">99.2%</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- ═══ MARKETPLACE ═══ -->
+<section class="section" id="market">
+  <div class="wrap">
+    <span class="s-label reveal">Feature · 02</span>
+    <h2 class="s-title reveal">Verified Marketplace</h2>
+    <p class="s-sub reveal" style="margin-bottom:36px">Browse and license pre-cleared, legally verified sounds. Every sample ships with a transferable license certificate backed on Polygon.</p>
+
+    <div class="mkt-bar reveal">
+      <input class="msrch" type="text" placeholder="🔍 Search sounds, creators, genres…" id="mSearch" oninput="filterMkt()">
+      <button class="fchip on" onclick="setFilter('all',this)">All</button>
+      <button class="fchip" onclick="setFilter('Hip-Hop',this)">Hip-Hop</button>
+      <button class="fchip" onclick="setFilter('Electronic',this)">Electronic</button>
+      <button class="fchip" onclick="setFilter('Cinematic',this)">Cinematic</button>
+      <button class="fchip" onclick="setFilter('Lo-Fi',this)">Lo-Fi</button>
+      <button class="fchip" onclick="setFilter('free',this)">Free</button>
+    </div>
+    <div class="sg reveal" id="soundsGrid"></div>
+  </div>
+</section>
+
+<!-- Player Bar -->
+<div class="pbar-el" id="playerBar">
+  <div class="p-info" id="pInfo"><strong>—</strong><span>—</span></div>
+  <div class="p-ctrls">
+    <button class="p-btn" onclick="pPrev()">⏮</button>
+    <button class="p-btn main" id="pPlayBtn" onclick="pToggle()">▶</button>
+    <button class="p-btn" onclick="pNext()">⏭</button>
+  </div>
+  <div class="p-prog" id="pProg" onclick="pSeek(event)">
+    <div class="p-pfill" id="pPFill" style="width:0%"></div>
+  </div>
+  <span class="p-time" id="pTime">0:00</span>
+  <button class="btn btn-p btn-sm" onclick="openBuy(currPlay)">Get License</button>
+  <button class="btn btn-o btn-sm" onclick="closePlayer()">✕</button>
+</div>
+
+<div class="hr"></div>
+
+<!-- ═══ LOCKER ═══ -->
+<section class="section section-alt" id="locker">
+  <div class="wrap">
+    <span class="s-label reveal">Feature · 03</span>
+    <h2 class="s-title reveal">License Locker</h2>
+    <p class="s-sub reveal" style="margin-bottom:36px">Blockchain-verified certificates stored on Polygon. Tamper-proof, shareable, and timestamped — your permanent proof of clearance.</p>
+
+    <div class="lk-top reveal">
+      <div class="lk-stat"><label>Total licenses</label><div class="n">24</div><div class="s">↑ 3 this month</div></div>
+      <div class="lk-stat"><label>Active assets</label><div class="n">24</div><div class="s">All verified</div></div>
+      <div class="lk-stat"><label>On-chain certs</label><div class="n" style="color:var(--ac)">24</div><div class="s">Polygon network</div></div>
+      <div class="lk-stat"><label>Expiring soon</label><div class="n" style="color:var(--am)">2</div><div class="s">Within 30 days</div></div>
+    </div>
+    <div class="lic-row reveal" id="lickerList"></div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- ═══ LEGAL AI ═══ -->
+<section class="section" id="legal">
+  <div class="wrap">
+    <span class="s-label reveal">Feature · 04</span>
+    <h2 class="s-title reveal">AI Legal Assistant</h2>
+    <p class="s-sub reveal" style="margin-bottom:36px">Ask anything about music copyright, sample clearance, or fair use. Powered by a RAG knowledge base of music law across major territories.</p>
+
+    <div class="la-wrap reveal">
+      <div class="chat-box">
+        <div class="chat-hd">
+          <div class="ai-av">⚖️</div>
+          <div class="ai-hd">
+            <strong>ClearSound Legal AI</strong>
+            <span>Music copyright & licensing specialist</span>
+          </div>
+          <div class="on-dot"></div>
+        </div>
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="msg ai">
+            <div class="m-av">⚖️</div>
+            <div class="m-bbl">
+              <p>Hello! I'm your <strong>ClearSound Legal AI</strong>, trained on music copyright law, licensing regulations, and clearance procedures across all major territories.</p>
+              <p>I can help you understand sample clearance requirements, license types (RF, CC, sync, master), fair use analysis, YouTube Content ID, and international copyright differences.</p>
+              <p class="disc">⚠️ I provide general legal information, not legal advice. For specific legal matters, always consult a qualified music attorney.</p>
+            </div>
+          </div>
+        </div>
+        <div class="typing" id="typingInd">
+          <div class="td"></div><div class="td"></div><div class="td"></div>
+          <span style="font-size:12px;color:var(--tx2);margin-left:6px">Thinking…</span>
+        </div>
+        <div class="chat-inp">
+          <textarea class="ci" id="chatInput" placeholder="Ask about copyright, licensing, fair use…" rows="1" onkeydown="chatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="btn btn-p btn-sm" onclick="sendMsg()">Send ↗</button>
+        </div>
+      </div>
+      <div class="qps">
+        <div style="font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3);margin-bottom:6px">Quick questions</div>
+        <button class="qp" onclick="ask('Can I sample a song if I only use 2 seconds of it?')"><strong>The 2-second rule</strong><span>Is a short clip always safe?</span></button>
+        <button class="qp" onclick="ask('What is the difference between a master license and a sync license?')"><strong>Master vs sync license</strong><span>What do I actually need?</span></button>
+        <button class="qp" onclick="ask('How does YouTube Content ID work and can it claim my music?')"><strong>YouTube Content ID</strong><span>How does it affect creators?</span></button>
+        <button class="qp" onclick="ask('What does royalty-free actually mean?')"><strong>Royalty-free explained</strong><span>Is it really free to use?</span></button>
+        <button class="qp" onclick="ask('Can I use a sample that is in the public domain commercially?')"><strong>Public domain samples</strong><span>Are they truly free?</span></button>
+        <button class="qp" onclick="ask('What is fair use in music and does it protect me from claims?')"><strong>Fair use in music</strong><span>What are the real limits?</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- ═══ DAW PLUGIN ═══ -->
+<section class="section section-alt" id="daw">
+  <div class="wrap">
+    <span class="s-label reveal">Feature · 05</span>
+    <h2 class="s-title reveal">DAW Plugin</h2>
+    <p class="s-sub reveal" style="margin-bottom:36px">The world's first copyright clearance plugin that lives directly in your session. Scan, clear, and replace samples without leaving your DAW.</p>
+
+    <div class="daw-hero reveal">
+      <h2>ClearSound AI — inside your DAW</h2>
+      <p>Native VST3, AU, and AAX support. Right-click any clip in your timeline and scan it in under 3 seconds. One-click purchase adds cleared samples directly to your Locker.</p>
+      <div class="daw-btns">
+        <button class="btn btn-p" onclick="toast('⬇ Download started! Check your downloads folder.')">⬇ Download Free — v2.4.1</button>
+        <button class="btn btn-o" onclick="toast('📖 Documentation opened.')">Documentation</button>
+      </div>
+      <div class="daw-daws">
+        <span style="font-family:var(--fm);font-size:10.5px;color:var(--tx3);margin-right:4px">Works with:</span>
+        <span class="daw-chip">Ableton Live 11+</span>
+        <span class="daw-chip">Logic Pro X+</span>
+        <span class="daw-chip">FL Studio 21+</span>
+        <span class="daw-chip">Pro Tools 2023+</span>
+        <span class="daw-chip">Cubase 13+</span>
+        <span class="daw-chip">Bitwig 5+</span>
+      </div>
+    </div>
+
+    <div class="daw-grid reveal">
+      <div class="daw-f"><div class="daw-fi">⚡</div><h4>Real-time scanning</h4><p>Scan samples as you drop them into your project. Instant copyright alerts before you build around a flagged clip.</p></div>
+      <div class="daw-f"><div class="daw-fi">🛒</div><h4>In-session marketplace</h4><p>Browse the ClearSound marketplace inline. One-click purchase and auto-import of cleared replacements to your clip slot.</p></div>
+      <div class="daw-f"><div class="daw-fi">📊</div><h4>Session license report</h4><p>Generate a full clearance report for your project. Export PDF documentation for label, publisher, or sync submission.</p></div>
+      <div class="daw-f"><div class="daw-fi">🏷️</div><h4>Auto-tag your library</h4><p>Batch-tag your entire sample library with BPM, key, genre, and mood. Smart search and filter inside your session browser.</p></div>
+      <div class="daw-f"><div class="daw-fi">🔐</div><h4>Locker sync</h4><p>In-plugin purchases sync instantly to your License Locker. Blockchain certs generated automatically on every transaction.</p></div>
+      <div class="daw-f"><div class="daw-fi">🎯</div><h4>Color-coded status</h4><p>Green = cleared, amber = expiring soon, red = unlicensed — at a glance across your entire session timeline.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- ═══ CTA ═══ -->
+<section class="section">
+  <div class="wrap">
+    <div class="cta-block reveal">
+      <h2>Legal peace of mind.<br>Zero friction.</h2>
+      <p>Join 24,000+ producers already using ClearSound AI. Scanner, marketplace, locker — all in one session.</p>
+      <div class="cta-acts">
+        <button class="btn btn-p" style="padding:13px 28px;font-size:15px" onclick="toast('🚀 Welcome to ClearSound AI!')">Start for free</button>
+        <button class="btn btn-o" style="padding:13px 24px;font-size:15px" onclick="document.getElementById('legal').scrollIntoView({behavior:'smooth'})">Talk to Legal AI</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;width:100%">
+    <div class="foot-l">
+      <div class="logo-mark" style="width:24px;height:24px;border-radius:7px;flex-shrink:0">
+        <div class="logo-bars" style="transform:scale(.7)">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <span style="font-size:13.5px;font-weight:600;font-family:var(--fh)">ClearSound AI</span>
+      <span style="color:var(--tx3)">·</span>
+      <span style="font-size:12px;color:var(--tx3)">Blockchain licenses · Zero-knowledge vault · AI audio analysis</span>
+    </div>
+    <div class="foot-r">
+      <a class="foot-link" href="#">Privacy</a>
+      <a class="foot-link" href="#">Terms</a>
+      <a class="foot-link" href="#">Docs</a>
+      <a class="foot-link" href="#">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-bg" id="buyModal">
+  <div class="modal">
+    <h3 id="mTitle">License this sound</h3>
+    <p id="mDesc">Choose the license that fits your project.</p>
+    <div class="lic-opts" id="mOpts"></div>
+    <div class="m-acts">
+      <button class="btn btn-o btn-sm" onclick="closeBuy()">Cancel</button>
+      <button class="btn btn-p btn-sm" onclick="doPurchase()">Complete Purchase →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ══════════════════════ HERO CANVAS ══════════════════════
+const heroCanvas = document.getElementById('heroCanvas');
+const ctx = heroCanvas.getContext('2d');
+heroCanvas.width = 540; heroCanvas.height = 400;
+let animTime = 0;
+function drawHero() {
+  ctx.clearRect(0,0,540,400);
+  const lines = 6;
+  for (let l=0; l<lines; l++) {
+    const y0 = 60 + l * 52;
+    const amp = 18 + l * 4;
+    const freq = 0.022 + l * 0.003;
+    const off = animTime * 0.025 + l * 1.1;
+    const alpha = 0.08 + (l / lines) * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(0, y0);
+    for (let x=0; x<540; x++) {
+      const y = y0 + Math.sin(x * freq + off) * amp * (0.6 + 0.4 * Math.sin(x * 0.008 + animTime * 0.01));
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = `rgba(0,232,204,${alpha})`;
+    ctx.lineWidth = 1.2 - l * 0.1;
+    ctx.stroke();
+    // glow effect
+    ctx.beginPath();
+    ctx.moveTo(0, y0);
+    for (let x=0; x<540; x++) {
+      const y = y0 + Math.sin(x * freq + off) * amp * (0.6 + 0.4 * Math.sin(x * 0.008 + animTime * 0.01));
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = `rgba(0,232,204,${alpha * 0.3})`;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+  // vertical markers
+  for (let i=0; i<8; i++) {
+    const x = 68*i;
+    ctx.beginPath();
+    ctx.moveTo(x,0); ctx.lineTo(x,400);
+    ctx.strokeStyle = 'rgba(0,232,204,0.04)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+  animTime++;
+  requestAnimationFrame(drawHero);
+}
+drawHero();
+
+// ══════════════════════ MARKETPLACE DATA ══════════════════════
+const sounds = [
+  {id:1,title:"Amen Break Repack",creator:"LoopArchive",genre:"Hip-Hop",bpm:165,key:"—",price:0,license:"CC0",tags:["breaks","classic","punchy"]},
+  {id:2,title:"Neo Soul Drum Kit",creator:"BeatsByMarcus",genre:"Hip-Hop",bpm:89,key:"—",price:29,license:"RF",tags:["drums","soul","warm"]},
+  {id:3,title:"Synthwave Bass Pack",creator:"RetroAudioLab",genre:"Electronic",bpm:120,key:"Fm",price:19,license:"RF",tags:["bass","synth","80s"]},
+  {id:4,title:"Cinematic Tension Swells",creator:"OrchestraVault",genre:"Cinematic",bpm:0,key:"Dm",price:49,license:"RF",tags:["strings","epic","trailer"]},
+  {id:5,title:"Lo-Fi Chill Loops Vol.3",creator:"CassetteDreams",genre:"Lo-Fi",bpm:72,key:"Cm",price:12,license:"RF",tags:["lofi","vinyl","chill"]},
+  {id:6,title:"Trap 808 Essentials",creator:"ATLBeatLab",genre:"Hip-Hop",bpm:140,key:"—",price:0,license:"CC0",tags:["808","trap","sub"]},
+  {id:7,title:"Ambient Textures Pack",creator:"DroneForge",genre:"Electronic",bpm:0,key:"—",price:22,license:"RF",tags:["ambient","pad","atmospheric"]},
+  {id:8,title:"Orchestral Brass Hits",creator:"OrchestraVault",genre:"Cinematic",bpm:0,key:"—",price:39,license:"RF",tags:["brass","powerful","film"]},
+  {id:9,title:"UK Drill Stems",creator:"NorthLondonBeats",genre:"Hip-Hop",bpm:140,key:"Gm",price:24,license:"RF",tags:["drill","dark","melodic"]},
+  {id:10,title:"Jazz Chord Samples",creator:"BlueNoteVault",genre:"Lo-Fi",bpm:92,key:"Eb",price:0,license:"CC",tags:["jazz","chords","warm"]},
+  {id:11,title:"Cyberpunk FX Bundle",creator:"NeonSoundLab",genre:"Electronic",bpm:0,key:"—",price:18,license:"RF",tags:["sfx","glitch","future"]},
+  {id:12,title:"Taiko Percussion Kit",creator:"TokyoSoundcraft",genre:"Cinematic",bpm:0,key:"—",price:34,license:"RF",tags:["drums","taiko","epic"]},
+];
+let mktFilter = 'all';
+let currPlay = null, playing = false, pTimer = null, pProg2 = 0;
+
+function buildMkt() { renderSounds(sounds); }
+function renderSounds(list) {
+  const g = document.getElementById('soundsGrid');
+  if (!list.length) { g.innerHTML = '<p style="color:var(--tx2);padding:24px 0">No sounds match this filter.</p>'; return; }
+  g.innerHTML = list.map(s => {
+    const wv = Array.from({length:52},(_,i) => {
+      const h = 3 + Math.abs(Math.sin(i * 0.68 + s.id * 1.5)) * 28;
+      const isPu = s.genre === 'Electronic' && i%3===0;
+      return `<div class="sc-mwv" style="height:${h}px;background:${isPu?'var(--pu)':'var(--ac)'}"></div>`;
+    }).join('');
+    const licBadge = s.license==='CC0'?'<span class="bdg bdg-c">CC0</span>':s.license==='CC'?'<span class="bdg bdg-p">CC</span>':'<span class="bdg bdg-a">RF</span>';
+    const prEl = s.price===0?`<span class="sc-pr free">Free</span>`:`<span class="sc-pr">$${s.price}</span>`;
+    const tags = s.tags.slice(0,3).map(t=>`<span class="t-chip">${t}</span>`).join('');
+    const bpm = s.bpm ? `<span style="font-family:var(--fm);font-size:10.5px;color:var(--tx3)">${s.bpm} BPM</span>` : '';
+    return `<div class="sc2" data-genre="${s.genre}" data-price="${s.price}">
+      <div class="sc-head">${licBadge} ${bpm}</div>
+      <div class="sc-wv" onclick='playS(${JSON.stringify(s).replace(/'/g,"\\'")})'>${wv}<div class="sc-ply">▶</div></div>
+      <div class="sc-title">${s.title}</div>
+      <div class="sc-creator">by ${s.creator} · ${s.genre}${s.key&&s.key!=='—'?' · '+s.key:''}</div>
+      <div class="tags-row" style="margin-bottom:12px">${tags}</div>
+      <div class="sc-btm">${prEl}<button class="btn btn-p btn-xs" onclick='openBuy(${JSON.stringify(s).replace(/'/g,"\\'")})'>${s.price===0?'Download →':'Get License →'}</button></div>
+    </div>`;
+  }).join('');
+}
+function setFilter(f, btn) {
+  document.querySelectorAll('.fchip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); mktFilter = f; filterMkt();
+}
+function filterMkt() {
+  const q = document.getElementById('mSearch').value.toLowerCase();
+  let list = sounds;
+  if (mktFilter==='free') list = list.filter(s=>s.price===0);
+  else if (mktFilter!=='all') list = list.filter(s=>s.genre===mktFilter);
+  if (q) list = list.filter(s=>s.title.toLowerCase().includes(q)||s.creator.toLowerCase().includes(q)||s.tags.some(t=>t.includes(q)));
+  renderSounds(list);
+}
+
+// Player
+function playS(s) {
+  currPlay = s; playing = true; pProg2 = 0;
+  document.getElementById('pInfo').innerHTML = `<strong>${s.title}</strong><span>${s.creator} · ${s.genre}</span>`;
+  document.getElementById('playerBar').classList.add('on');
+  document.getElementById('pPlayBtn').textContent = '⏸';
+  clearInterval(pTimer);
+  const dur = 25 + Math.random() * 20;
+  pTimer = setInterval(() => {
+    if (!playing) return;
+    pProg2 += 100/(dur*10);
+    if (pProg2 >= 100) pProg2 = 0;
+    document.getElementById('pPFill').style.width = pProg2+'%';
+    const s2 = Math.floor((pProg2/100)*dur);
+    document.getElementById('pTime').textContent = `${Math.floor(s2/60)}:${String(s2%60).padStart(2,'0')}`;
+  }, 100);
+}
+function pToggle() { playing=!playing; document.getElementById('pPlayBtn').textContent=playing?'⏸':'▶'; }
+function pPrev() { toast('⏮ Previous track'); }
+function pNext() { toast('⏭ Next track'); }
+function closePlayer() { document.getElementById('playerBar').classList.remove('on'); clearInterval(pTimer); playing=false; }
+function pSeek(e) { const b=document.getElementById('pProg'); pProg2=(e.offsetX/b.offsetWidth)*100; }
+
+// ══════════════════════ BUY MODAL ══════════════════════
+function openBuy(s) {
+  currPlay = s;
+  document.getElementById('mTitle').textContent = `License: ${s.title}`;
+  document.getElementById('mDesc').textContent = `by ${s.creator} — choose a license tier for your project.`;
+  const opts = s.price===0
+    ? `<div class="lo sel"><strong>Free Download</strong><span>Personal & commercial use · Attribution required</span><span class="lo-p">$0</span></div>`
+    : `<div class="lo sel" onclick="selLic(this)"><strong>Personal License</strong><span>Non-commercial, YouTube under 50K views</span><span class="lo-p">$${s.price}</span></div>
+       <div class="lo" onclick="selLic(this)"><strong>Commercial License</strong><span>Unlimited commercial, film, TV, ads</span><span class="lo-p">$${(s.price*2.5).toFixed(0)}</span></div>
+       <div class="lo" onclick="selLic(this)"><strong>Broadcast + Sync</strong><span>All commercial + streaming platforms + sync</span><span class="lo-p">$${(s.price*5).toFixed(0)}</span></div>`;
+  document.getElementById('mOpts').innerHTML = opts;
+  document.getElementById('buyModal').classList.add('on');
+}
+function selLic(el) { document.querySelectorAll('.lo').forEach(l=>l.classList.remove('sel')); el.classList.add('sel'); }
+function closeBuy() { document.getElementById('buyModal').classList.remove('on'); }
+function doPurchase() { closeBuy(); if(currPlay) toast(`✅ "${currPlay.title}" licensed & added to your Locker!`); }
+
+// ══════════════════════ SCANNER ══════════════════════
+const demos = [
+  {title:"Original Work — No Match Found",artist:"No known copyright match",clear:true,type:'clear',bpm:"87",key:"Gm",dur:"3.8s",genre:"Hip-Hop",lic:"Clear to use",rh:"Unregistered",conf:"99.1% original",tags:["original","clear","hip-hop","loop","bass"]},
+  {title:"Amen Break",artist:"The Winstons · 'Amen, Brother' (1969)",clear:false,type:'match',bpm:"136",key:"—",dur:"5.2s",genre:"Funk / Breaks",lic:"Copyrighted (disputed)",rh:"Harrick Music",conf:"97.4% match",tags:["break","classic","funk","snare","iconic"]},
+  {title:"Blue (Da Ba Dee) — sample",artist:"Eiffel 65 · 'Blue' (1998)",clear:false,type:'flag',bpm:"128",key:"Dm",dur:"4.1s",genre:"Eurodance",lic:"Copyrighted",rh:"ZYX Music GmbH",conf:"94.8% match",tags:["eurodance","90s","synth","vocal","hook"]},
+];
+let demoIdx = 0;
+const recents = [
+  {name:'jazz_loop_01.aiff',status:'clear'},{name:'808_sub_c.wav',status:'clear'},
+  {name:'amen_break.wav',status:'match'},{name:'orchestral_hit.mp3',status:'match'},
+  {name:'vinyl_crackle.wav',status:'clear'},
+];
+
+function buildRecents() {
+  document.getElementById('recList').innerHTML = recents.map(r=>{
+    const ic = r.status==='clear'?'✅':'⚠️';
+    const bdg = r.status==='clear'?'<span class="bdg bdg-c">Clear</span>':'<span class="bdg bdg-am">Match</span>';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:background .15s" onmouseover="this.style.background='var(--ink3)'" onmouseout="this.style.background=''" onclick="toast('Loading: ${r.name}')">
+      <span style="font-size:16px">${ic}</span>
+      <div style="flex:1;min-width:0"><div style="font-family:var(--fm);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div><div style="font-size:11px;color:var(--tx3)">2h ago</div></div>
+      ${bdg}
+    </div>`;
+  }).join('');
+}
+function dzOver(e) { e.preventDefault(); document.getElementById('dz').classList.add('over'); }
+function dzOut() { document.getElementById('dz').classList.remove('over'); }
+function dzDrop(e) { e.preventDefault(); dzOut(); if(e.dataTransfer.files[0]) startScan(e.dataTransfer.files[0]); }
+function triggerDemo(e) { e.stopPropagation(); const d=demos[demoIdx%demos.length]; demoIdx++; runScan(d,`demo_sample_${demoIdx}.wav`); }
+function startScan(file) { const d=demos[demoIdx%demos.length]; demoIdx++; runScan(d,file.name); }
+
+function runScan(result, fname) {
+  document.getElementById('dz').style.display='none';
+  document.getElementById('scanRes').classList.remove('on');
+  const pg=document.getElementById('scanProg'); pg.classList.add('on');
+  document.getElementById('spName').textContent = fname;
+  const sIds=['sps1','sps2','sps3','sps4'];
+  const bIds=['s1b','s2b','s3b','s4b'];
+  const running=['Generating fingerprint…','Matching patterns…','Querying databases…','Classifying audio…'];
+  const done=['Fingerprint ready','50M tracks checked','3 DBs queried','Tags generated'];
+  const pcts=['25%','52%','78%','100%'];
+  sIds.forEach(id=>{const el=document.getElementById(id);el.className='sps';el.querySelector('.sps-ico').textContent=['🔊','🧠','📋','🏷️'][sIds.indexOf(id)];});
+  bIds.forEach(id=>{document.getElementById(id).textContent='Waiting…';document.getElementById(id).style.color='var(--tx3)';});
+  document.getElementById('pFill').style.width='0%';
+  let d=0;
+  sIds.forEach((id,i)=>{
+    setTimeout(()=>{
+      sIds.forEach(s=>document.getElementById(s).classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById(bIds[i]).textContent=running[i];
+      document.getElementById(bIds[i]).style.color='var(--ac)';
+      document.getElementById('spPct').textContent=pcts[i];
+      document.getElementById('pFill').style.width=pcts[i];
+    },d);
+    setTimeout(()=>{
+      document.getElementById(id).classList.remove('active');
+      document.getElementById(id).classList.add('done');
+      document.getElementById(id).querySelector('.sps-ico').textContent='✅';
+      document.getElementById(bIds[i]).textContent=done[i];
+      document.getElementById(bIds[i]).style.color='var(--gn)';
+    },d+750);
+    d+=950;
+  });
+  setTimeout(()=>showRes(result,fname), d+200);
+}
+function showRes(r, fname) {
+  document.getElementById('scanProg').classList.remove('on');
+  document.getElementById('scanRes').classList.add('on');
+  const alerts = {
+    clear:`<div class="res-alert clear"><span class="ra-ico">✅</span><div class="ra-txt"><strong>No copyright match found</strong><p>This sample appears to be original or unregistered. Safe to use commercially.</p></div></div>`,
+    match:`<div class="res-alert match"><span class="ra-ico">⚠️</span><div class="ra-txt"><strong>Copyright match detected</strong><p>This sample matches a copyrighted work. Clearance required before commercial use.</p></div></div>`,
+    flag:`<div class="res-alert flag"><span class="ra-ico">🚫</span><div class="ra-txt"><strong>Copyright infringement risk</strong><p>High-confidence match with a registered copyright. Do not use without a license.</p></div></div>`,
+  };
+  document.getElementById('resAlert').innerHTML = alerts[r.type]||alerts.match;
+  document.getElementById('resTitle').textContent = r.title;
+  document.getElementById('resArtist').textContent = r.artist;
+  const badgeClass = r.type==='clear'?'bdg-c':r.type==='match'?'bdg-am':'';
+  document.getElementById('resBadge').className='bdg '+(r.type==='clear'?'bdg-c':r.type==='match'?'bdg-am':'');
+  document.getElementById('resBadge').style.cssText = r.type==='flag'?'background:rgba(255,82,82,.12);color:#FF5252;border:1px solid rgba(255,82,82,.22)':'';
+  document.getElementById('resBadge').textContent = r.type==='clear'?'✓ Clear':r.type==='match'?'⚠ Match':'🚫 Flagged';
+  document.getElementById('resConf').textContent = r.conf;
+  document.getElementById('rmBpm').textContent = r.bpm;
+  document.getElementById('rmKey').textContent = r.key;
+  document.getElementById('rmDur').textContent = r.dur;
+  document.getElementById('rmGenre').textContent = r.genre;
+  document.getElementById('rmLic').textContent = r.lic;
+  document.getElementById('rmLic').style.color = r.clear?'var(--gn)':'var(--rd)';
+  document.getElementById('rmRh').textContent = r.rh;
+  // Waveform
+  document.getElementById('resWave').innerHTML = Array.from({length:100},(_,i)=>{
+    const h=3+Math.abs(Math.sin(i*0.6+r.title.length))*38;
+    const clr=r.type==='flag'?'var(--rd)':r.type==='match'?'var(--am)':'var(--ac)';
+    return `<div class="wb" style="height:${h}px;background:${clr};opacity:${.35+Math.random()*.65}"></div>`;
+  }).join('');
+  // Tags
+  const tagColors=['ac','pu','ac','','pu',''];
+  document.getElementById('resTags').innerHTML = r.tags.map((t,i)=>`<span class="t-chip ${tagColors[i%tagColors.length]}">${t}</span>`).join('');
+  // Actions
+  document.getElementById('resActs').innerHTML = r.clear
+    ? `<button class="btn btn-p btn-sm" onclick="toast('✅ Added to License Locker!')">Add to Locker</button><button class="btn btn-o btn-sm" onclick="toast('📄 Report exported!')">Export Report</button>`
+    : `<button class="btn btn-p btn-sm" onclick="toast('Opening clearance wizard…')">Clear This Sample →</button><button class="btn btn-o btn-sm" style="border-color:rgba(155,109,255,.3);color:var(--pu)" onclick="toast('🔍 Finding alternatives…')">Find Cleared Alternatives</button><button class="btn btn-o btn-sm" onclick="toast('📄 Report saved!')">Export Report</button>`;
+  recents.unshift({name:fname,status:r.clear?'clear':'match'});
+  if(recents.length>5) recents.pop();
+  buildRecents();
+}
+function resetScanner() {
+  document.getElementById('dz').style.display='';
+  document.getElementById('scanRes').classList.remove('on');
+  document.getElementById('scanProg').classList.remove('on');
+}
+
+// ══════════════════════ LOCKER ══════════════════════
+const lics = [
+  {id:1,asset:"Neo Soul Drum Kit",type:"Royalty-Free Commercial",date:"2025-06-18",hash:"0x3a8fc72e4b91d03f2c58e7a914b2cc77d3f8e520",nft:"CSAI-7734",exp:"Never",ico:"🥁",bg:"rgba(0,232,204,.1)"},
+  {id:2,asset:"Synthwave Bass Pack",type:"Royalty-Free Commercial",date:"2025-05-02",hash:"0x9b14ee30fac28d475f22c7b83014a98fc55a77e1",nft:"CSAI-6821",exp:"Never",ico:"🎹",bg:"rgba(155,109,255,.1)"},
+  {id:3,asset:"Cinematic Tension Swells",type:"Sync License — Broadcast",date:"2025-04-14",hash:"0xd47b83c19e6520a31fc2db97e4b80135af2770c8",nft:"CSAI-5903",exp:"2026-04-14",ico:"🎻",bg:"rgba(245,166,35,.1)"},
+  {id:4,asset:"Amen Break Repack",type:"CC0 — Public Domain",date:"2025-03-30",hash:"0x007f1e93bc4d72a30e8c5f4b19d83aa2c7f810b6",nft:"CSAI-5417",exp:"Never",ico:"🔊",bg:"rgba(45,212,164,.1)"},
+  {id:5,asset:"Lo-Fi Chill Loops Vol.3",type:"RF Personal",date:"2025-06-01",hash:"0x51ac984fd20b73e6192c47bd85f0e2aa4d77cb31",nft:"CSAI-7201",exp:"2026-06-01",ico:"📻",bg:"rgba(0,232,204,.1)"},
+];
+function buildLocker() {
+  document.getElementById('lickerList').innerHTML = lics.map(l=>{
+    const expiring = l.exp!=='Never' && new Date(l.exp)<new Date(Date.now()+30*24*3600*1000);
+    return `<div class="lic" id="li-${l.id}" onclick="toggleLic(${l.id})">
+      <div class="lic-main">
+        <div class="lic-ico" style="background:${l.bg}">${l.ico}</div>
+        <div class="lic-info"><strong>${l.asset}</strong><span>${l.type} · ${l.date}</span></div>
+        <div class="lic-acts">
+          ${expiring?'<span class="bdg bdg-am">Expiring</span>':'<span class="bdg bdg-a">Verified ✓</span>'}
+          <button class="btn btn-o btn-xs" onclick="event.stopPropagation();toast('📄 Certificate downloaded!')">Export</button>
+        </div>
+      </div>
+      <div class="lic-detail">
+        <div class="cert-block">
+          <div class="cf"><span class="ck">Asset</span><span class="cv">${l.asset}</span></div>
+          <div class="cf"><span class="ck">NFT Certificate</span><span class="cv" style="color:var(--pu)">${l.nft}</span></div>
+          <div class="cf"><span class="ck">Blockchain hash</span><span class="cv hash" onclick="copyHash('${l.hash}')">${l.hash.slice(0,22)}…${l.hash.slice(-8)}</span></div>
+          <div class="cf"><span class="ck">Network</span><span class="cv">Polygon (MATIC)</span></div>
+          <div class="cf"><span class="ck">License type</span><span class="cv">${l.type}</span></div>
+          <div class="cf"><span class="ck">Issued</span><span class="cv">${l.date}</span></div>
+          <div class="cf"><span class="ck">Expires</span><span class="cv" style="color:${l.exp==='Never'?'var(--gn)':'var(--am)'}">${l.exp}</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-p btn-sm" onclick="event.stopPropagation();toast('📋 Certificate copied!')">Copy Cert</button>
+          <button class="btn btn-o btn-sm" onclick="event.stopPropagation();toast('📄 PDF exported!')">Download PDF</button>
+          <button class="btn btn-o btn-sm" onclick="event.stopPropagation();toast('🔗 Opening Polygonscan…')">View on Chain ↗</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleLic(id) { document.getElementById('li-'+id).classList.toggle('open'); }
+function copyHash(h) { navigator.clipboard.writeText(h).catch(()=>{}); toast('📋 Hash copied: '+h.slice(0,18)+'…'); }
+
+// ══════════════════════ LEGAL AI ══════════════════════
+const apiKey = ''; // Add Anthropic API key here for live AI
+const demoRes = {
+  default:`<p>That's a great question about music licensing. Music copyright law involves two separate copyrights: the <strong>composition</strong> (melody + lyrics) and the <strong>master recording</strong> (the specific recorded version).</p><p>To legally use a copyrighted sample commercially, you typically need to clear both rights — a sync or mechanical license from the publisher and a master use license from the label or rights holder.</p><p class="disc">⚠️ General legal information only. Consult a music attorney for advice on your specific situation.</p>`,
+  '2second':`<p>The "2-second rule" is a <strong>myth</strong>. There is no legal minimum length for copyright infringement. Even a fraction of a second can infringe if it's recognizable.</p><p><strong>Bridgeport Music v. Dimension Films (2005)</strong> established that any digital sampling of a copyrighted sound recording requires a license under U.S. law, regardless of length.</p><ul><li>Grand Upright v. Warner (1991) — Biz Markie lost over a 3-note sample</li><li>VMG Salsoul v. Ciccone (2016) — A 0.23-second horn hit was ruled de minimis</li></ul><p>The safest position: <strong>always license any recognizable sample</strong>, regardless of length.</p><p class="disc">⚠️ Consult a music attorney for advice on your specific situation.</p>`,
+  master:`<p><strong>Sync License</strong> — grants the right to synchronize the musical composition (melody + lyrics) with visual content like film, TV, or ads. You get this from the music publisher or songwriter.</p><p><strong>Master License</strong> — grants the right to use a specific sound recording — the actual studio performance. You get this from the record label or independent artist who owns the recording.</p><p>For example, to use Billie Eilish's "Bad Guy" in a film, you'd need both a sync license from the publisher AND a master license from Interscope Records. Many producers instead use royalty-free sample packs which bundle both rights into a single license.</p><p class="disc">⚠️ Licensing costs vary enormously. A music attorney can help negotiate rates.</p>`,
+  contentid:`<p>YouTube's <strong>Content ID</strong> is an automated fingerprinting system that scans uploaded videos against a database of copyrighted content. When a match is found, rights holders can monetize, track, or block your video.</p><p>Even royalty-free music can trigger Content ID if the original creator registered it before licensing to you. This is why ClearSound issues <strong>blockchain certificates</strong> — timestamped proof of your license that predates any claim.</p><p>If you receive a claim, dispute it with your license documentation. Most claims resolve within 30 days.</p><p class="disc">⚠️ For repeated Content ID disputes, consult a digital rights attorney.</p>`,
+  royalty:`<p><strong>Royalty-free does NOT mean free.</strong> It means you pay once and don't owe ongoing royalties based on usage.</p><p>Standard royalties require payment every time a song plays on radio, streams, or is sold. RF licensing replaces this with a single upfront fee that grants you specific rights.</p><p>Important: RF licenses have usage restrictions — personal vs commercial, platform limits, broadcast caps. The term isn't legally standardized, so always read the actual license agreement.</p><p class="disc">⚠️ Always read the full license terms before commercial use.</p>`,
+  publicdomain:`<p>Public domain works are no longer protected by copyright and can be used freely — including commercially. But there's a critical trap.</p><p><strong>The composition vs recording distinction:</strong> A song's sheet music may be public domain, but the specific recording is often still protected. For example, a 1920s jazz standard's score may be free — but a 1965 recording of it could be protected until 2060.</p><p>Works published before 1928 are generally public domain in the US. But verify status for both the composition and the specific recording, in your target territory.</p><p class="disc">⚠️ Public domain determinations can be complex. When in doubt, consult a music attorney.</p>`,
+  fairuse:`<p>Fair use is a <strong>legal defense, not permission</strong> — you can only claim it after being sued, and courts decide case-by-case. Courts evaluate four factors: purpose (transformative?), nature, amount used, and market effect.</p><p>Music sampling cases rarely succeed on fair use grounds. The <strong>2 Live Crew v. Acuff-Rose (1994)</strong> Supreme Court case allowed a parody, but that's a narrow exception.</p><p>For any commercial project, fair use is a risky defense. Licensing is always safer and often cheaper than litigation.</p><p class="disc">⚠️ Fair use analysis is highly fact-specific. Do not rely on general guidance — consult a music attorney.</p>`,
+};
+function getDemoRes(q) {
+  const l=q.toLowerCase();
+  if(l.includes('2 second')||l.includes('two second')||l.includes('short')) return demoRes['2second'];
+  if(l.includes('master')||l.includes('sync')) return demoRes.master;
+  if(l.includes('content id')||l.includes('youtube')) return demoRes.contentid;
+  if(l.includes('royalty')) return demoRes.royalty;
+  if(l.includes('public domain')) return demoRes.publicdomain;
+  if(l.includes('fair use')) return demoRes.fairuse;
+  return demoRes.default;
+}
+function ask(q) { document.getElementById('chatInput').value=q; sendMsg(); }
+function chatKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();} }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,110)+'px'; }
+function addMsg(type, html, isHtml=false) {
+  const msgs=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg '+type;
+  const av=type==='ai'?'⚖️':'MJ';
+  d.innerHTML=`<div class="m-av">${av}</div><div class="m-bbl">${isHtml?html:html.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
+  msgs.appendChild(d);
+  setTimeout(()=>msgs.scrollTop=msgs.scrollHeight, 50);
+}
+async function sendMsg() {
+  const inp=document.getElementById('chatInput');
+  const q=inp.value.trim(); if(!q) return;
+  inp.value=''; inp.style.height='40px';
+  addMsg('u',q);
+  const ty=document.getElementById('typingInd'); ty.classList.add('on');
+  const msgs=document.getElementById('chatMsgs');
+  setTimeout(()=>msgs.scrollTop=msgs.scrollHeight,50);
+  if(apiKey) {
+    try {
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:"You are ClearSound AI's legal assistant specializing in music copyright, sample licensing, and music publishing law. Help producers, YouTubers, game developers understand their licensing obligations clearly. Respond in clean HTML using <p>, <strong>, <ul>, <li> tags only. Always add <p class='disc'> at the end recommending a music attorney for complex matters.",messages:[{role:'user',content:q}]})});
+      const data=await r.json();
+      ty.classList.remove('on');
+      addMsg('ai',data.content[0].text,true);
+    } catch(e) {
+      ty.classList.remove('on');
+      addMsg('ai','<p>Connection error. Please check your API key and try again.</p>',true);
+    }
+  } else {
+    setTimeout(()=>{ ty.classList.remove('on'); addMsg('ai',getDemoRes(q),true); }, 1100+Math.random()*700);
+  }
+}
+
+// ══════════════════════ TOAST ══════════════════════
+let tTimer;
+function toast(msg) {
+  const el=document.getElementById('toastEl');
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(tTimer); tTimer=setTimeout(()=>el.classList.remove('on'),2800);
+}
+
+// ══════════════════════ SCROLL REVEAL ══════════════════════
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// ══════════════════════ NAV ACTIVE LINKS ══════════════════════
+const sections=['scanner','market','locker','legal','daw'];
+const pio=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.nl').forEach(l=>l.classList.remove('active'));
+      const link=document.querySelector(`.nl[href="#${e.target.id}"]`);
+      if(link) link.classList.add('active');
+    }
+  });
+},{threshold:.3});
+sections.forEach(id=>{ const el=document.getElementById(id); if(el) pio.observe(el); });
+
+// ══════════════════════ INIT ══════════════════════
+buildMkt();
+buildRecents();
+buildLocker();
+</script>
+</body>
+</html>
